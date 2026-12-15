@@ -1,0 +1,41 @@
+<pasted_content id="f506">
+Plan only, no edits yet. Goal: make the step loop agentic in the Agent Script sense: code runs the deterministic parts, and the LLM picks the next action from a short allowed list. The gate, member loading, resume computation and case format don't change, and neither do the locked decisions.
+
+First, read the current step loop and tell me how it interprets the member's reply today.
+
+Then plan this:
+- Keep scripted mode. Add --mode scripted|agentic, default scripted until the tests pass.
+- Each member turn in agentic mode:
+  1. Before (code): check the turn limit (21) and the clarify limit (2), and load the current step.
+  2. Reasoning (one OpenAI call, tools required, no parallel calls). Allowed tools:
+     - record_result(outcome: fixed|failed, finding): append-only. Code owns the step number, and code decides what follows: fixed ends the visit as resolved; failed serves the next step, or opens the case if the step says to contact support.
+     - ask_member(text): clarifies. Counts toward the clarify limit.
+     - answer_side_question(query): searches the KB articles already loaded and answers. Doesn't advance the step.
+     - request_human(): opens the case with the member-requested reason string from engine_rules.json.
+  3. After (code): enforce one case per conversation and the exact reason strings. If the call is invalid, retry once with the error. If it fails again, ask_member with a fixed clarifying line. Never switch modes mid-visit.
+- It must stay a single process and must not open Cognee a second time (the lock problem from Path 1).
+
+Tests:
+- The gate test still passes 3 of 3.
+- The Path 1 test passes 3 of 3 in agentic mode, with the same outcomes as scripted mode: resume at step 3, bent pins at step 5, one case, findings for steps 1 to 5, the exact reason string.
+- A new test, one specific reply per tool, 3 runs each:
+  - At step 3: "Still nothing. Also, is the brake shroud cable sold separately?" → answer_side_question, and the step doesn't advance.
+  - At step 3: "Can I just talk to a person?" → request_human, which opens one case.
+- Report the LLM calls per visit in both modes.
+
+In the plan, list the files you'll change, the tool schemas, and where each rule is enforced. Stop there.
+</pasted_content id="f506">
+
+---
+
+how to downloade the plan file?
+
+---
+
+<task-notification>
+<task-id>b16i0jgbe</task-id>
+<tool-use-id>toolu_01UqXFEzU9h4ddihKpyhgo4R</tool-use-id>
+<output-file>/tmp/claude-1000/-workspaces-ride-remembers/13c55296-58d4-4ed5-bbbc-8c294d789d6d/tasks/b16i0jgbe.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the gate acceptance test" completed (exit code 0)</summary>
+</task-notification>
