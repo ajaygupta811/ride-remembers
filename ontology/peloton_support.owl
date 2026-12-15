@@ -40,11 +40,13 @@
   <owl:ObjectProperty rdf:about="#explainedBy"><rdfs:domain rdf:resource="#BuildDecision"/><rdfs:range rdf:resource="#SupportCase"/></owl:ObjectProperty>
   <owl:NamedIndividual rdf:about="#NoPower"><rdf:type rdf:resource="#Symptom"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#ScreenFlicker"><rdf:type rdf:resource="#Symptom"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Step1_WhiteAdapterLED"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Step2_USBC_Reseat"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Step3_BaseConnector"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Step4_PowerCycleBrakeHoming"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Step5_DirectUSBCTest"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step1_AdapterLightOutlet"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step2_TouchscreenUSBC"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step3_BrakeShroudUSBC"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step4_InnerFrameUSBC"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step5_BaseConnector"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step6_PowerCycleBrakeCalibration"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step7_DirectTouchscreenTest"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#KB_101_BikePlusNoPower"><rdf:type rdf:resource="#KnowledgeArticle"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#B_17"><rdf:type rdf:resource="#AdapterBatch"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#B_09"><rdf:type rdf:resource="#AdapterBatch"/></owl:NamedIndividual>

@@ -37,6 +37,11 @@ and reloaded (a dataset can't mix embedding models). Load + 3 gate runs: about 3
 - `cli.py`: one run = one visit. `python cli.py --member CUST-1042 [--no-memory]`, `bye` to leave.
 - `scripts/test_gate.py`, `scripts/test_path1.py` (each visit in a fresh subprocess; resets Alex's memory first).
 
+## Done besides the tests
+
+- `ontology/peloton_support.owl`: the 5 kit step individuals renamed to the 7 in `steps.json`
+  (`Step1_AdapterLightOutlet` … `Step7_DirectTouchscreenTest`); parses with rdflib (98 triples).
+
 ## Gotchas
 
 - Only one process can open Cognee's graph DB at a time (file lock). Test scripts run every Cognee step in a
@@ -57,8 +62,7 @@ and reloaded (a dataset can't mix embedding models). Load + 3 gate runs: about 3
 
 ## Next steps
 
-1. Rename the ontology's 5 step individuals to the 7 in `steps.json`; check it parses with rdflib.
-2. Streamlit front end for the demo (optional), demo script line fix (step 3 = brake shroud USB-C cable).
-3. Stretch (Path 1 passes; start only if before 2:30 PT): technician close + de-identified learning → `past_cases`, `improve`,
+1. Streamlit front end for the demo (optional), demo script line fix (step 3 = brake shroud USB-C cable).
+2. Stretch (Path 1 passes; start only if before 2:30 PT): technician close + de-identified learning → `past_cases`, `improve`,
    B-17 rule in code (L9), test 4.
-4. L10 experiment (5 scripted return visits) → `docs/DECISIONS.md`.
+3. L10 experiment (5 scripted return visits) → `docs/DECISIONS.md`.
