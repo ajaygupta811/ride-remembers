@@ -1,0 +1,9 @@
+[server]
+# The app holds Cognee open in this process; never reload modules on file changes.
+fileWatcherType = "none"
+runOnSave = false
+headless = true
+port = 8501
+
+[browser]
+gatherUsageStats = false

@@ -43,6 +43,12 @@ Mode is fixed per visit. No Cognee calls in the agentic step loop.
   JSON built by code and saved to `runs/cases/<number>.json` (numbers from 00001031).
 - `ride_remembers/llm.py`: all LLM calls through Cognee's `LLMGateway` (uses the `.env` Cognee reads), counted.
 - `cli.py`: one run = one visit. `python cli.py --member CUST-1042 [--no-memory]`, `bye` to leave.
+- `app.py` (Streamlit demo, `streamlit run app.py`, port 8501): member dropdown, memory toggle, mode, New visit
+  (ends the visit, flushes writes, keeps memory), Reset member (in-process `reset_member`), current step, case keys
+  and findings. One process: Cognee is opened once on a long-lived asyncio loop in a background thread
+  (`st.cache_resource`); no child processes. `.streamlit/config.toml` turns the file watcher off. Checked headlessly
+  with Streamlit AppTest (2026-12-15): visit 1 fails steps 1-2; memory off → step 1; memory on → welcome back at
+  step 3, bent pins at step 5, case with findings Steps 1-5; reset → step 1.
 - `scripts/test_gate.py`, `scripts/test_path1.py` (each visit in a fresh subprocess; resets Alex's memory first).
 
 ## Done besides the tests
@@ -75,7 +81,7 @@ Mode is fixed per visit. No Cognee calls in the agentic step loop.
 
 ## Next steps
 
-1. Streamlit front end for the demo (optional), demo script line fix (step 3 = brake shroud USB-C cable).
+1. Demo script line fix (step 3 = brake shroud USB-C cable).
 2. Stretch (Path 1 passes; start only if before 2:30 PT): technician close + de-identified learning → `past_cases`, `improve`,
    B-17 rule in code (L9), test 4.
 3. L10 experiment (5 scripted return visits) → `docs/DECISIONS.md`.
