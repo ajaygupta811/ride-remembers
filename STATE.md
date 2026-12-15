@@ -8,6 +8,12 @@ Resume from `data/sf_export/BUILD_BRIEF.md` plus this file. Locked decisions L1 
 (`openai/text-embedding-3-large`). The earlier keyless load used a local embedding model, so `.cognee_data/` was wiped
 and reloaded (a dataset can't mix embedding models). Load + 3 gate runs: about 3 minutes.
 
+**Agentic step loop** (2026-12-15, branch `agentic-step-loop`): `--mode scripted|agentic`, default now `agentic`.
+Code runs Before (turn limit 21, per-step clarify limit 2, current step) and After (validate, retry once, fixed
+fallback, one case, exact reason strings). The LLM picks one tool per turn: `record_result(fixed|failed|support)`,
+`ask_member`, `answer_side_question` (in-memory KB search + one answer call), `request_human(person|part)` (L8/L7).
+Mode is fixed per visit. No Cognee calls in the agentic step loop.
+
 ## Acceptance tests
 
 | # | Test | Command | Status |
@@ -15,6 +21,8 @@ and reloaded (a dataset can't mix embedding models). Load + 3 gate runs: about 3
 | 1 | Gate: "My Bike+ won't turn on" → `MATCH` guided article, 3/3 | `python scripts/test_gate.py` | **PASS 3/3.** Candidates: guided Bike+, Original Bike, Bike+ adapter; verdict `MATCH\|Peloton-BikePlus-No-Power-Troubleshooting` each run |
 | 2 | Path 1: fresh process, return visit starts at step 3, case has 8 keys + findings from both visits | `python scripts/test_path1.py` | **PASS.** Return visit starts at step 3; case 00001031, 8 keys, findings Steps 1 to 5 (2 from visit 1, 3 from visit 2), reason `Guided troubleshooting step requires support`. LLM calls: visit 1 = 3, visit 2 = 4 |
 | 3 | Memory off → step 1; memory on → step 3 | same script | **PASS** |
+| 2a | Path 1, agentic mode | `python scripts/test_path1.py --mode agentic --runs 3` | **PASS 3/3.** Same outcomes as scripted. LLM calls: visit 1 = 3, visit 2 = 4 (0 retries, 0 fallbacks), same as scripted |
+| 5 | Agentic tools at step 3: side question; request a person | `python scripts/test_agentic_tools.py` | **PASS 3/3 each**, plus one-case-per-conversation check. Side-question turn = 2 LLM calls |
 | 4 | Stretch: Jordan on B-17 escalates after step 1 | — | Not started (gate: Path 1 end to end by 2:30 PT) |
 
 ## What exists
@@ -43,6 +51,11 @@ and reloaded (a dataset can't mix embedding models). Load + 3 gate runs: about 3
   (`Step1_AdapterLightOutlet` … `Step7_DirectTouchscreenTest`); parses with rdflib (98 triples).
 
 ## Gotchas
+
+- `gpt-6-luna` refuses function tools on `/v1/chat/completions` unless `reasoning_effort="none"`, so the agentic
+  tool call runs without reasoning. The gate and wording calls are unchanged. Switch to `/v1/responses` if reasoning is needed.
+- Known limitation (agentic): one tool per turn. A reply that mixes a result and a question gets the question
+  answered and the step asked again; the result is recorded on the next turn.
 
 - Only one process can open Cognee's graph DB at a time (file lock). Test scripts run every Cognee step in a
   child process; don't run the CLI and a test at the same time.

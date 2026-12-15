@@ -121,7 +121,7 @@ def main() -> int:
     import argparse
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["scripted", "agentic"], default="scripted")
+    ap.add_argument("--mode", choices=["scripted", "agentic"], default="agentic")
     ap.add_argument("--runs", type=int, default=1)
     args = ap.parse_args()
     results = []

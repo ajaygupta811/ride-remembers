@@ -20,7 +20,7 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--member", default="CUST-1042")
     ap.add_argument("--no-memory", action="store_true")
-    ap.add_argument("--mode", choices=["scripted", "agentic"], default="scripted")
+    ap.add_argument("--mode", choices=["scripted", "agentic"], default="agentic")
     args = ap.parse_args()
     await load()
     conv = Conversation(args.member, memory_on=not args.no_memory, mode=args.mode)
