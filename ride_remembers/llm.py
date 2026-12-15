@@ -45,5 +45,6 @@ async def tool_call(messages: list[dict], tools: list[dict]):
     CALLS["agent"] += 1
     resp = await _openai().chat.completions.create(
         model=_model(), messages=messages, tools=tools, tool_choice="required", parallel_tool_calls=False,
+        reasoning_effort="none",  # this model allows function tools on chat completions only with no reasoning
     )
     return resp.choices[0].message

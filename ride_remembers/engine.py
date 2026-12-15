@@ -14,7 +14,8 @@ from dataclasses import dataclass, field
 from . import memory
 from .config import CLARIFY_LIMIT, ROOT, TURN_LIMIT, escalation_reasons, members, steps
 from .gate import GateResult, run_gate
-from .kb import GUIDED_ARTICLE, Article
+from . import agent
+from .kb import GUIDED_ARTICLE, Article, search
 from .llm import complete
 
 STEPS = {s["step_no"]: s for s in steps()["steps"]}
@@ -88,6 +89,7 @@ class Turn:
 class Conversation:
     member_id: str
     memory_on: bool = True
+    mode: str = "scripted"  # scripted | agentic; fixed for the whole visit
     greeted: bool = False
     clarify_count: int = 0
     clarify_context: str = ""
@@ -97,6 +99,8 @@ class Conversation:
     start_step: int = 0
     tree_turns: int = 0
     step_turns: int = 0
+    step_clarifies: int = 0  # agentic ask_member calls on the current step (limit CLARIFY_LIMIT)
+    step_exchange: list = field(default_factory=list)  # (member, agent) pairs on the current step
     attempts: list[str] = field(default_factory=list)
     prior_attempts: int = 0
     escalation_reason: str = ""
@@ -105,6 +109,15 @@ class Conversation:
     log: list[dict] = field(default_factory=list)
     _writes: list = field(default_factory=list)
     _lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+    def __post_init__(self):
+        if self.mode not in ("scripted", "agentic"):
+            raise ValueError(f"mode must be scripted or agentic, not {self.mode!r}")
+
+    def __setattr__(self, name, value):
+        if name == "mode" and "mode" in self.__dict__:
+            raise AttributeError("mode is fixed for the visit")
+        super().__setattr__(name, value)
 
     @property
     def member(self) -> dict:
@@ -218,22 +231,78 @@ class Conversation:
     # ---- one step at a time (L5, L6, L7)
 
     async def _step_turn(self, message: str) -> Turn:
+        # Before (code, both modes): turn limit, current step
         self.tree_turns += 1
         self.step_turns += 1
         if self.tree_turns > TURN_LIMIT:
             return await self._escalate("L4", "turn limit")
         step = STEPS[self.step_index]
+        if self.mode == "agentic":
+            turn = await self._agentic_turn(step, message)
+        else:
+            turn = await self._scripted_turn(step, message)
+        if self.tree_state == "active":
+            self.step_exchange.append((message, turn.reply))
+        return turn
+
+    async def _scripted_turn(self, step: dict, message: str) -> Turn:
         outcome, finding = await classify_step(step, message)
         if outcome == "person":
             return await self._escalate("L8", "person requested")
         if outcome == "part":
             return await self._escalate("L7", "part requested", "I can't place orders, so ")
+        if outcome not in OUTCOMES or not finding:
+            return self._reask()
+        return await self._apply_outcome(outcome, finding)
+
+    def _reask(self, event: str = "") -> Turn:
+        return Turn(f"Could you try step {self.step_index} and tell me what you see?",
+                    event or f"step {self.step_index} unclear")
+
+    async def _agentic_turn(self, step: dict, message: str) -> Turn:
+        # Reasoning (one tool call) + After (validate, retry once, fallback) in agent.reason_turn
+        a = await agent.reason_turn(self, step, message)
+        tag = f"tool {a.tool}" + (f" (fallback {a.fallback})" if a.fallback else "")
+        if a.tool == "record_result":
+            outcome = "resolved" if a.args["outcome"] == "fixed" else a.args["outcome"]
+            t = await self._apply_outcome(outcome, a.args["finding"])
+            t.event = f"{tag} {a.args['outcome']}: {t.event}"
+            return t
+        if a.tool == "ask_member":
+            self.step_clarifies += 1
+            return Turn(a.args["text"], f"{tag} step {self.step_index} clarify {self.step_clarifies}")
+        if a.tool == "reask":  # clarify budget spent and the call was invalid twice: uses a turn, not a clarify
+            return self._reask(f"{tag} step {self.step_index}")
+        if a.tool == "answer_side_question":
+            answer = await self._answer_side_question(a.args["query"])
+            return Turn(f"{answer}\n\nBack to step {step['step_no']} ({step['name']}): what happened?",
+                        f"{tag} step {self.step_index} unchanged")
+        if a.args["reason"] == "part":
+            t = await self._escalate("L7", "part requested", "I can't place orders, so ")
+        else:
+            t = await self._escalate("L8", "person requested")
+        t.event = f"{tag} {a.args['reason']}: {t.event}"
+        return t
+
+    async def _answer_side_question(self, query: str) -> str:
+        found = search(query, k=2)
+        prompt = (
+            "Answer the customer's question using ONLY the articles below, in at most 3 sentences. If they do not "
+            "cover it, say so. No links, phone numbers or prices. No promises. The agent cannot place orders. "
+            "Do not offer more help or end with a question."
+        )
+        body = "\n\n".join(f"Article: {a.name}\n{a.body}" for a in found)
+        return await complete(prompt, f"{body}\n\nCustomer question: {query}")
+
+    async def _apply_outcome(self, outcome: str, finding: str) -> Turn:
+        """Code decides what follows a recorded outcome (both modes)."""
+        step = STEPS[self.step_index]
         if outcome == "failed" and (step["support_exit_condition"] or "").lower().startswith("always"):
             outcome = "support"  # a step that says to contact support ends in a case
-        if outcome not in OUTCOMES or not finding:
-            return Turn(f"Could you try step {self.step_index} and tell me what you see?", f"step {self.step_index} unclear")
         self.attempts.append(f"Step {self.step_index}: {finding}, {outcome}")  # append-only (L6)
         self.step_turns = 0
+        self.step_clarifies = 0
+        self.step_exchange = []
         if outcome == "resolved":
             self.tree_state = "resolved"
             self._save("resolved")
@@ -253,6 +322,7 @@ class Conversation:
         reason = R[leaf]
         self.escalation_reason = self.escalation_reason or reason
         if not self.case:
+            assert self.escalation_reason in R.values(), self.escalation_reason
             self.case = create_case(self)
         tree_ran = self.tree_state in ("active", "handed_off") and self.article and self.article.guided
         self.tree_state = "handed_off" if tree_ran else self.tree_state

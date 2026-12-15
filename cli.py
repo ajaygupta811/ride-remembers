@@ -2,6 +2,7 @@
 
     python cli.py --member CUST-1042            # memory on
     python cli.py --member CUST-1042 --no-memory
+    python cli.py --member CUST-1042 --mode agentic
 Type 'bye' (or Ctrl-D) to leave; the visit's memory writes are flushed before exit.
 """
 
@@ -19,10 +20,11 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--member", default="CUST-1042")
     ap.add_argument("--no-memory", action="store_true")
+    ap.add_argument("--mode", choices=["scripted", "agentic"], default="scripted")
     args = ap.parse_args()
     await load()
-    conv = Conversation(args.member, memory_on=not args.no_memory)
-    print(f"[{args.member}, memory {'off' if args.no_memory else 'on'}] type 'bye' to leave\n")
+    conv = Conversation(args.member, memory_on=not args.no_memory, mode=args.mode)
+    print(f"[{args.member}, memory {'off' if args.no_memory else 'on'}, {args.mode}] type 'bye' to leave\n")
     while True:
         try:
             msg = (await asyncio.to_thread(input, "you> ")).strip()

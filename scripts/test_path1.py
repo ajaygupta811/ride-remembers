@@ -4,8 +4,8 @@
    with findings from both visits.
 3. Memory off vs on: with memory off the same return message starts at step 1; with memory on, step 3.
 
-    python scripts/test_path1.py            # runs everything
-    python scripts/test_path1.py <visit>    # one visit (internal)
+    python scripts/test_path1.py [--mode scripted|agentic] [--runs N]   # runs everything, N times
+    python scripts/test_path1.py <visit> <mode>                        # one visit (internal)
 """
 
 import asyncio
@@ -38,27 +38,29 @@ VISITS = {
 }
 
 
-async def run_visit(name: str) -> dict:
-    from ride_remembers.engine import Conversation
+async def run_visit(name: str, mode: str) -> dict:
+    from ride_remembers.engine import CASES_DIR, Conversation
     from ride_remembers.llm import CALLS
     from ride_remembers.memory import load
 
     memory_on, messages = VISITS[name]
     await load()
-    conv = Conversation(MEMBER, memory_on=memory_on)
+    conv = Conversation(MEMBER, memory_on=memory_on, mode=mode)
+    cases_before = len(list(CASES_DIR.glob("*.json"))) if CASES_DIR.exists() else 0
     events = []
     for m in messages:
         t = await conv.handle(m)
         events.append(t.event)
         print(f"  you> {m}\n  agent> {t.reply}\n         [{t.event}]", file=sys.stderr)
     await conv.end()
+    cases_after = len(list(CASES_DIR.glob("*.json"))) if CASES_DIR.exists() else 0
     return {"start_step": conv.start_step, "events": events, "attempts": conv.attempts, "case": conv.case,
-            "llm_calls": CALLS["count"]}
+            "new_cases": cases_after - cases_before, "llm_calls": dict(CALLS)}
 
 
-def spawn(name: str) -> dict:
-    print(f"\n=== {name} (fresh process) ===")
-    p = subprocess.run([sys.executable, __file__, name], cwd=ROOT, capture_output=True, text=True)
+def spawn(name: str, mode: str) -> dict:
+    print(f"\n=== {name} [{mode}] (fresh process) ===")
+    p = subprocess.run([sys.executable, __file__, name, mode], cwd=ROOT, capture_output=True, text=True)
     print("\n".join(l for l in p.stderr.splitlines() if l.startswith("  ")))
     if p.returncode != 0:
         print(p.stderr[-3000:])
@@ -74,7 +76,7 @@ async def reset() -> dict:
     return {}
 
 
-def main() -> int:
+def one_run(mode: str) -> tuple[bool, dict, dict]:
     # The parent never opens Cognee: the graph DB allows one process at a time.
     print("resetting Alex's memory (subprocess)...")
     p = subprocess.run([sys.executable, __file__, "reset"], cwd=ROOT, capture_output=True, text=True)
@@ -83,15 +85,15 @@ def main() -> int:
         raise SystemExit("reset crashed")
     checks = []
 
-    v1 = spawn("visit1")
+    v1 = spawn("visit1", mode)
     checks.append(("visit 1 starts at step 1", v1["start_step"] == 1))
     checks.append(("visit 1 fails steps 1 and 2", [a.split(":")[0] for a in v1["attempts"]] == ["Step 1", "Step 2"]
                    and all(a.endswith(", failed") for a in v1["attempts"])))
 
-    off = spawn("return_memory_off")
+    off = spawn("return_memory_off", mode)
     checks.append(("TEST 3: memory off starts at step 1", off["start_step"] == 1))
 
-    v2 = spawn("visit2")
+    v2 = spawn("visit2", mode)
     checks.append(("TEST 2/3: memory on, return visit starts at step 3", v2["start_step"] == 3))
     case = v2["case"] or {}
     d = case.get("Description", {})
@@ -100,6 +102,9 @@ def main() -> int:
     checks.append(("TEST 2: one case, 8 keys in order", list(d) == keys))
     found_steps = [f.split(":")[0] for f in d.get("findings", [])]
     checks.append(("TEST 2: findings from both visits (steps 1-5)", found_steps == [f"Step {i}" for i in range(1, 6)]))
+    checks.append(("bent pins at step 5 -> support", bool(v2["attempts"]) and v2["attempts"][-1].startswith("Step 5:")
+                   and v2["attempts"][-1].endswith(", support")))
+    checks.append(("one case created in visit 2", v2["new_cases"] == 1))
     checks.append(("TEST 2: exact escalation reason",
                    d.get("escalation_reason") == "Guided troubleshooting step requires support"))
     print("\nCase:\n" + json.dumps(case, indent=2))
@@ -108,13 +113,31 @@ def main() -> int:
     for label, ok in checks:
         print(f"{'PASS' if ok else 'FAIL'}  {label}")
     ok = all(c[1] for c in checks)
-    print(f"\nPATH 1: {'PASS' if ok else 'FAIL'}  (LLM calls: visit1={v1['llm_calls']}, visit2={v2['llm_calls']})")
-    return 0 if ok else 1
+    print(f"\nPATH 1 [{mode}]: {'PASS' if ok else 'FAIL'}  (LLM calls: visit1={v1['llm_calls']}, visit2={v2['llm_calls']})")
+    return ok, v1["llm_calls"], v2["llm_calls"]
+
+
+def main() -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", choices=["scripted", "agentic"], default="scripted")
+    ap.add_argument("--runs", type=int, default=1)
+    args = ap.parse_args()
+    results = []
+    for i in range(1, args.runs + 1):
+        print(f"\n##### run {i}/{args.runs} [{args.mode}] #####")
+        results.append(one_run(args.mode))
+    passed = sum(r[0] for r in results)
+    print(f"\n===== PATH 1 [{args.mode}]: {passed}/{args.runs} {'PASS' if passed == args.runs else 'FAIL'} =====")
+    for i, (ok, c1, c2) in enumerate(results, 1):
+        print(f"run {i}: {'PASS' if ok else 'FAIL'}  visit1={c1}  visit2={c2}")
+    return 0 if passed == args.runs else 1
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        fn = reset() if sys.argv[1] == "reset" else run_visit(sys.argv[1])
+    if len(sys.argv) > 1 and not sys.argv[1].startswith("--"):
+        fn = reset() if sys.argv[1] == "reset" else run_visit(sys.argv[1], sys.argv[2])
         print(json.dumps(asyncio.run(fn)))
     else:
         sys.exit(main())
