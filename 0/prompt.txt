@@ -1,0 +1,37 @@
+<pasted_content id="59a6">
+Build a minimal Streamlit demo UI, app.py, on the agentic-step-loop branch. It reuses the engine as it is; no logic changes.
+
+Layout:
+- Chat window using st.chat_message and st.chat_input. The first chat message is the member's problem (for example "my bike won't turn on"). The chat never asks for or parses a member Id.
+- Sidebar:
+  - Member dropdown built from members.json. Show the name, pass the member Id to the engine. Changing the member starts a new conversation.
+  - Memory on/off toggle.
+  - Mode toggle, agentic or scripted, default agentic.
+  - "New visit" button: ends the current conversation and starts a fresh one for the same member, keeping memory. This is how I show a return visit.
+  - "Reset member" button: clears that member's memory and starts a new conversation, so I can rerun the demo for each visitor.
+  - Current step number.
+  - When a case opens, its 8 keys and findings.
+
+Rules:
+- Single process: open Cognee once, keep it in st.cache_resource or st.session_state, and never start a child process. The reset must run in-process too. If it can't, tell me before building.
+- Don't run cli.py or the tests while the app is running.
+- Tell me the command to run it and how to open the forwarded port in the codespace.
+
+Test by hand in the app:
+1. Alex, memory on: visit 1, steps 1 and 2 fail, then leave.
+2. New visit with memory off: starts at step 1.
+3. New visit with memory on: "Welcome back", resumes at step 3, step 5 finds bent pins, one case opens with findings for steps 1 to 5.
+4. Reset member, then run step 1 again to confirm it starts clean.
+
+Commit when done. Hard stop after 45 minutes: if it isn't working, commit what works, and I'll demo from the command line.
+</pasted_content id="59a6">
+
+---
+
+<task-notification>
+<task-id>bvw5qkhum</task-id>
+<tool-use-id>toolu_01YGdwHgDSbeVqDToqxMKirS</tool-use-id>
+<output-file>/tmp/claude-1000/-workspaces-ride-remembers/563f1816-b43f-42c1-aa2b-ca7c6cb6befc/tasks/bvw5qkhum.output</output-file>
+<status>completed</status>
+<summary>Background command "Test member reset, write and read in one process" completed (exit code 0)</summary>
+</task-notification>
