@@ -1,0 +1,6 @@
+<pasted_content id="f506">
+Keep the agentic tool call at reasoning_effort none; no Responses API change. Two fixes:
+1. Make test_agentic_tools.py write cases to a temporary folder instead of runs/cases/, so tests never change real case numbers.
+2. List the case files in runs/cases/, show me which three came from the tool test, and delete only those after I confirm.
+Then commit, and give me the final numbers: Path 1 agentic runs passed out of 3, LLM calls per visit for scripted and agentic (visit 1 and visit 2), and any retries or fallbacks.
+</pasted_content id="f506">
