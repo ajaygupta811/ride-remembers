@@ -1,0 +1,9 @@
+Read data/sf_export/BUILD_BRIEF.md and data/sf_export/EXPORT_NOTES.md, then create STATE.md. Build Path 1 first and run acceptance test 1 (the gate) before anything else. Don't re-debate the locked decisions. Use OpenAI through the .env Cognee already reads (LLM_PROVIDER/LLM_API_KEY); never print or read .env.
+
+---
+
+I fixed .env, run the gate test
+
+---
+
+commit this and rename the ontology steps
