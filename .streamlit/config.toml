@@ -4,6 +4,10 @@ fileWatcherType = "none"
 runOnSave = false
 headless = true
 port = 8501
+address = "0.0.0.0"
+# The Codespaces port proxy rewrites origins; these checks break the websocket there.
+enableCORS = false
+enableXsrfProtection = false
 
 [browser]
 gatherUsageStats = false
