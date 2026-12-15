@@ -76,3 +76,18 @@ def article_from_text(text: str) -> Article | None:
         if probe and probe in " ".join(a.memory_text().split()):
             return a
     return None
+
+
+_STOP = {"the", "a", "an", "is", "are", "it", "i", "my", "to", "of", "and", "or", "in", "on", "for", "can", "do",
+         "does", "be", "this", "that", "with", "just", "also", "still", "what", "how", "any"}
+
+
+def _tokens(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9+]+", text.lower()) if w not in _STOP and len(w) > 1}
+
+
+def search(query: str, k: int = 2) -> list[Article]:
+    """Rank the in-memory KB articles by word overlap with the query (no Cognee call)."""
+    q = _tokens(query)
+    scored = sorted(articles().values(), key=lambda a: len(q & _tokens(a.body)), reverse=True)
+    return scored[:k]
