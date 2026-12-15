@@ -1,6 +1,7 @@
 """Agentic tool test: one specific member reply per tool, 3 runs each, at step 3.
 
 Single process, memory off, Cognee never opened (no load(), no recall): the state is seeded directly.
+Cases go to a temporary folder, never runs/cases/, so the test never changes real case numbers.
 step_index is the 1-based current step (STEPS is keyed by step_no), so step_index=3 means "on step 3".
 
     python scripts/test_agentic_tools.py
@@ -8,12 +9,14 @@ step_index is the 1-based current step (STEPS is keyed by step_no), so step_inde
 
 import asyncio
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ride_remembers.config import escalation_reasons  # noqa: E402
-from ride_remembers.engine import CASES_DIR, STEPS, Conversation  # noqa: E402
+from ride_remembers import engine  # noqa: E402
+from ride_remembers.engine import STEPS, Conversation  # noqa: E402
 from ride_remembers.kb import GUIDED_ARTICLE, articles  # noqa: E402
 from ride_remembers.llm import CALLS  # noqa: E402
 
@@ -34,7 +37,7 @@ def seeded() -> Conversation:
 
 
 def n_cases() -> int:
-    return len(list(CASES_DIR.glob("*.json"))) if CASES_DIR.exists() else 0
+    return len(list(engine.CASES_DIR.glob("*.json"))) if engine.CASES_DIR.exists() else 0
 
 
 async def side_question() -> tuple[bool, str]:
@@ -66,6 +69,17 @@ async def one_case_per_conversation() -> bool:
 
 
 async def main() -> int:
+    real = engine.CASES_DIR
+    with tempfile.TemporaryDirectory(prefix="rr_cases_") as tmp:
+        engine.CASES_DIR = Path(tmp)  # create_case reads this module global
+        try:
+            return await run_all()
+        finally:
+            engine.CASES_DIR = real
+
+
+async def run_all() -> int:
+    print(f"cases -> {engine.CASES_DIR}")
     results = {}
     for name, fn in (("answer_side_question", side_question), ("request_human", human)):
         passed = 0
