@@ -1,0 +1,50 @@
+{
+  "guided_article": "Peloton-BikePlus-No-Power-Troubleshooting",
+  "product": "Bike+",
+  "symptom": "No power",
+  "note": "Steps from the live guided article (7 steps). Get_Article_Step returns one step at a time; a blank step after the last one means the tree is exhausted. Text paraphrased for a hackathon demo. Not official Peloton content.",
+  "steps": [
+    {
+      "step_no": 1,
+      "name": "Power Adapter Light and Outlet",
+      "text": "Look at the power adapter behind the Bike+. If its white light is off or blinking, move the plug to a different wall outlet. Keep the power cable out from under the Bike+. If the light is still off or blinking on a working outlet, the cable needs replacing.",
+      "support_exit_condition": "Adapter light still off or blinking after moving to a working wall outlet (cable needs replacing)."
+    },
+    {
+      "step_no": 2,
+      "name": "Touchscreen USB-C Cable",
+      "text": "On the back of the touchscreen, check the USB-C cable is in the middle (power) port and press it in gently until it is fully seated.",
+      "support_exit_condition": null
+    },
+    {
+      "step_no": 3,
+      "name": "Brake Shroud USB-C Cable",
+      "text": "Find the cable just above the brake shroud near the top of the flywheel. Check it is in the top port and press it in gently until it is fully seated.",
+      "support_exit_condition": null
+    },
+    {
+      "step_no": 4,
+      "name": "Inner Frame USB-C Cable",
+      "text": "On the inside right of the frame, under the Peloton logo, find the USB-C connection. If it has come loose, reconnect it and press it in fully.",
+      "support_exit_condition": null
+    },
+    {
+      "step_no": 5,
+      "name": "Base Power Connector",
+      "text": "Unplug the power cable from the base of the Bike+ and look at the connector. If it looks fine, plug it back in firmly.",
+      "support_exit_condition": "Base connector is loose, bent or out of its socket."
+    },
+    {
+      "step_no": 6,
+      "name": "Power Cycle and Brake Calibration",
+      "text": "Unplug the power cable from the Bike+ and the wall. Wait until the adapter's white light has fully faded (5 to 10 minutes). Plug everything back in. As it starts, listen for a hum and watch the brake move toward and away from the flywheel. If there is no hum and no movement, go to step 7.",
+      "support_exit_condition": null
+    },
+    {
+      "step_no": 7,
+      "name": "Direct Touchscreen Power Test",
+      "text": "Unplug the power cable from the base and the cable from the touchscreen's middle port. Plug the power adapter's USB-C end straight into that middle port and turn the touchscreen on. Error X0101 is expected during this test. Put the cables back the way they were.",
+      "support_exit_condition": "Always: contact support with the results of steps 6 and 7."
+    }
+  ]
+}

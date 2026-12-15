@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://example.org/peloton-support#"
+ xml:base="http://example.org/peloton-support"
+ xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+ xmlns:owl="http://www.w3.org/2002/07/owl#"
+ xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+  <owl:Ontology rdf:about="http://example.org/peloton-support"><rdfs:comment>Draft ontology for a Bike/Bike+ no-power support agent with memory. Hackathon sample.</rdfs:comment></owl:Ontology>
+  <owl:Class rdf:about="#Member"></owl:Class>
+  <owl:Class rdf:about="#Asset"></owl:Class>
+  <owl:Class rdf:about="#Bike"><rdfs:subClassOf rdf:resource="#Asset"/></owl:Class>
+  <owl:Class rdf:about="#BikePlus"><rdfs:subClassOf rdf:resource="#Asset"/></owl:Class>
+  <owl:Class rdf:about="#PowerAdapter"><rdfs:subClassOf rdf:resource="#Asset"/></owl:Class>
+  <owl:Class rdf:about="#AdapterBatch"></owl:Class>
+  <owl:Class rdf:about="#Symptom"></owl:Class>
+  <owl:Class rdf:about="#TroubleshootingStep"></owl:Class>
+  <owl:Class rdf:about="#StepAttempt"></owl:Class>
+  <owl:Class rdf:about="#SupportCase"></owl:Class>
+  <owl:Class rdf:about="#KnowledgeArticle"></owl:Class>
+  <owl:Class rdf:about="#Technician"></owl:Class>
+  <owl:Class rdf:about="#RootCause"></owl:Class>
+  <owl:Class rdf:about="#Resolution"></owl:Class>
+  <owl:Class rdf:about="#Conversation"></owl:Class>
+  <owl:Class rdf:about="#BuildDecision"></owl:Class>
+  <owl:ObjectProperty rdf:about="#owns"><rdfs:domain rdf:resource="#Member"/><rdfs:range rdf:resource="#Asset"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#hasAdapter"><rdfs:domain rdf:resource="#Asset"/><rdfs:range rdf:resource="#PowerAdapter"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#fromBatch"><rdfs:domain rdf:resource="#PowerAdapter"/><rdfs:range rdf:resource="#AdapterBatch"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#reports"><rdfs:domain rdf:resource="#Member"/><rdfs:range rdf:resource="#Symptom"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#hadConversation"><rdfs:domain rdf:resource="#Member"/><rdfs:range rdf:resource="#Conversation"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#attempted"><rdfs:domain rdf:resource="#Conversation"/><rdfs:range rdf:resource="#StepAttempt"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#ofStep"><rdfs:domain rdf:resource="#StepAttempt"/><rdfs:range rdf:resource="#TroubleshootingStep"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#documentedIn"><rdfs:domain rdf:resource="#TroubleshootingStep"/><rdfs:range rdf:resource="#KnowledgeArticle"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#addresses"><rdfs:domain rdf:resource="#KnowledgeArticle"/><rdfs:range rdf:resource="#Symptom"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#opened"><rdfs:domain rdf:resource="#Conversation"/><rdfs:range rdf:resource="#SupportCase"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#concerns"><rdfs:domain rdf:resource="#SupportCase"/><rdfs:range rdf:resource="#Asset"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#hasSymptom"><rdfs:domain rdf:resource="#SupportCase"/><rdfs:range rdf:resource="#Symptom"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#assignedTo"><rdfs:domain rdf:resource="#SupportCase"/><rdfs:range rdf:resource="#Technician"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#hasRootCause"><rdfs:domain rdf:resource="#SupportCase"/><rdfs:range rdf:resource="#RootCause"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#resolvedBy"><rdfs:domain rdf:resource="#SupportCase"/><rdfs:range rdf:resource="#Resolution"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#affectsBatch"><rdfs:domain rdf:resource="#RootCause"/><rdfs:range rdf:resource="#AdapterBatch"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#explainedBy"><rdfs:domain rdf:resource="#BuildDecision"/><rdfs:range rdf:resource="#SupportCase"/></owl:ObjectProperty>
+  <owl:NamedIndividual rdf:about="#NoPower"><rdf:type rdf:resource="#Symptom"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#ScreenFlicker"><rdf:type rdf:resource="#Symptom"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step1_WhiteAdapterLED"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step2_USBC_Reseat"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step3_BaseConnector"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step4_PowerCycleBrakeHoming"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step5_DirectUSBCTest"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#KB_101_BikePlusNoPower"><rdf:type rdf:resource="#KnowledgeArticle"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#B_17"><rdf:type rdf:resource="#AdapterBatch"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#B_09"><rdf:type rdf:resource="#AdapterBatch"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#B_12"><rdf:type rdf:resource="#AdapterBatch"/></owl:NamedIndividual>
+</rdf:RDF>
