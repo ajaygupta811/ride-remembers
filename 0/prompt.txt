@@ -1,0 +1,46 @@
+<pasted_content id="c998">
+Record a short screen video with Playwright. No app changes.
+
+Setup:
+- Stop any running Streamlit, start app.py yourself.
+- Install playwright and Chromium in the venv if needed.
+- scripts/record_demo.py: Chromium at 1600x900, record_video_dir=runs/video/.
+- Before recording: Reset member for Alex, clear runs/cases/.
+
+1. Intro card (8 seconds): a plain HTML page set with page.set_content, dark navy background, large white text:
+   Ride Remembers
+   A support agent that remembers where each member left off.
+   Visit 1: two fixes fail. Return visit: a normal bot starts over. Ride Remembers picks up at step 3.
+
+2. Chat (open the app in the same page): with Alex, pick Bike+, fail steps 1 and 2 using the exact replies from test_path1.py, click New visit (memory on), send the same opening message, show it resume at step 3, continue to bent pins at step 5, and pause 3 seconds on the case. Wait for each reply before typing the next message.
+
+3. Outro card (10 seconds), same style:
+   How it works
+   The LLM reads what the member means. Code decides what happens next.
+   CRM record: what we know. Cognee memory: what we remember. Rules: what code enforces.
+   Python · Cognee · OpenAI · Streamlit
+
+Save as runs/video/demo.webm (and mp4 if ffmpeg is there). Don't commit it. Tell me the file path.
+</pasted_content id="c998">
+
+---
+
+Continue from where you left off.
+
+---
+
+how much longer? we need this done right now
+
+---
+
+<task-notification>
+<task-id>bjh7mcfry</task-id>
+<tool-use-id>toolu_01PibHGTP8fh1XzhHrT27pfq</tool-use-id>
+<output-file>/tmp/claude-1000/-workspaces-ride-remembers/26e59255-3ff8-4274-bb16-6aeacf41cbfb/tasks/bjh7mcfry.output</output-file>
+<status>completed</status>
+<summary>Background command "Fix reply wait and re-record" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+ok tell me when it's done
