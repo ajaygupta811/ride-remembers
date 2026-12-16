@@ -1,0 +1,7 @@
+<pasted_content id="96df">
+Quick security check before I push agentic-step-loop. No new features.
+1. Search the full git history of all branches (not just the current files) for API keys, "sk-", .env contents, Salesforce record Ids (ka0, 02i, 500 followed by 12 characters), email addresses, and salesforce.com or force.com. Report any real hits; ignore Python decorators and package versions.
+2. Confirm .env, .cognee_data/, runs/ and .claude/settings.local.json are git-ignored and not tracked.
+3. Show me git status and what a push would send.
+Don't push until I confirm.
+</pasted_content id="96df">
