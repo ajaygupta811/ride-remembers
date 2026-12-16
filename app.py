@@ -143,9 +143,9 @@ with st.chat_message("assistant"):
         st.markdown(f"Hi {first_name}, I see you have a {choices[0]}. What's going on with it?")
     else:
         st.markdown(f"Hi {first_name}, which product do you need help with?")
-        cols = st.columns(len(choices) + 2)
-        for col, p in zip(cols, choices):
-            col.button(p, key=f"product_{ss.visit}_{p}", disabled=ss.product is not None,
+        row = st.container(horizontal=True, gap="small")
+        for p in choices:
+            row.button(p, key=f"product_{ss.visit}_{p}", disabled=ss.product is not None,
                        type="primary" if p == ss.product else "secondary",
                        on_click=on_pick_product, args=(p,))
 if len(choices) > 1 and ss.product:
