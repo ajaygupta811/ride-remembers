@@ -1,0 +1,28 @@
+<pasted_content id="cb44">
+Commit and push what exists; no new features or files beyond what's listed.
+1. If docs/presentation.pdf is there, include it.
+2. Confirm .env, .cognee_data/, runs/ and .claude/settings.local.json are ignored and untracked.
+3. Scan what the push will send (including Entire checkpoint data) for API keys, "sk-", .env contents, OAuth codes, email addresses, Salesforce Ids (ka0, 02i, 500 followed by 12 characters), salesforce.com or force.com. If anything real turns up, stop and tell me.
+4. Commit, push agentic-step-loop, and open a PR into main. Don't merge.
+Tell me the PR link.
+</pasted_content id="cb44">
+
+---
+
+here is the presentation pdf
+
+---
+
+commit with my email its fine
+
+---
+
+merge it bro, what are we waiting for?
+
+---
+
+how do i put the pdf in there
+
+---
+
+done, it's in docs
