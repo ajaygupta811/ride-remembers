@@ -1,0 +1,3 @@
+1. Add .claude/settings.local.json to .gitignore, untrack it if it's tracked, and commit.
+2. Before pushing, scan the Entire checkpoint and transcript data that the push would send for: "sk-", API keys, .env contents, OAuth codes or callback URLs, email addresses, Salesforce record Ids (ka0, 02i, 500 followed by 12 characters), and salesforce.com or force.com. Report real hits only.
+3. If it's clean, push agentic-step-loop normally, with the hook. If there are hits, don't push; tell me what they are and how to keep the transcripts local using Entire's own sync setting, not --no-verify.
