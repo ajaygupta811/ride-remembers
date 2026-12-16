@@ -1,0 +1,9 @@
+lets run the demo in a new port, give me the dialogues I need to type for each step, keep the human responses simple and not these lines i'll have to copy paste each time
+
+---
+
+the ui on the options look bad
+
+---
+
+does this fix exist in repo, if not commit and merge
