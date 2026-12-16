@@ -49,6 +49,11 @@ Mode is fixed per visit. No Cognee calls in the agentic step loop.
   (`st.cache_resource`); no child processes. `.streamlit/config.toml` turns the file watcher off. Checked headlessly
   with Streamlit AppTest (2026-12-15): visit 1 fails steps 1-2; memory off → step 1; memory on → welcome back at
   step 3, bent pins at step 5, case with findings Steps 1-5; reset → step 1.
+- Product selection (2026-12-16): Alex has `"products": ["Bike+", "Tread"]` (`"product"` stays the default).
+  `Conversation(product=...)` is passed to the gate's search text and the case (`Peloton_Tread`); None = member
+  default, so cli.py and tests are unchanged. The app greets first (no LLM call), shows product buttons for
+  multi-product members and blocks chat until one is picked. Tread + no-power → gate NONE → L2 case (rule L2 kept),
+  no steps. Gate 3/3, Path 1 agentic 1/1 and AppTest 13/13 pass.
 - `scripts/test_gate.py`, `scripts/test_path1.py` (each visit in a fresh subprocess; resets Alex's memory first).
 
 ## Done besides the tests

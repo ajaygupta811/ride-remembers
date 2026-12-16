@@ -34,8 +34,15 @@ def run(coro):
     return asyncio.run_coroutine_threadsafe(coro, runtime()).result()
 
 
-async def _make(member_id: str, memory_on: bool, mode: str) -> Conversation:
-    return Conversation(member_id, memory_on=memory_on, mode=mode)  # built on the engine loop
+async def _make(member_id: str, memory_on: bool, mode: str, product: str | None) -> Conversation:
+    conv = Conversation(member_id, memory_on=memory_on, mode=mode, product=product)  # built on the engine loop
+    conv.greeted = True  # the app's opening already greets the member by name
+    return conv
+
+
+def products(member_id: str) -> list[str]:
+    m = MEMBERS[member_id]
+    return m.get("products") or [m["product"]]
 
 
 MEMBERS = members()
@@ -47,8 +54,15 @@ def new_conversation(member_id: str, end_current: bool = True):
     if end_current and ss.get("conv") is not None:
         with st.spinner("Saving this visit's memory..."):
             run(ss.conv.end())
-    ss.conv = run(_make(member_id, ss.memory_on, ss.mode))
+    ps = products(member_id)
+    ss.product = ps[0] if len(ps) == 1 else None  # several products: the member picks one first
+    ss.conv = run(_make(member_id, ss.memory_on, ss.mode, ss.product))
     ss.visit = ss.get("visit", 0) + 1
+
+
+def on_pick_product(product: str):
+    ss.product = product
+    ss.conv = run(_make(ss.member_id, ss.memory_on, ss.mode, product))
 
 
 def on_member_change():
@@ -87,7 +101,7 @@ with st.sidebar:
     conv: Conversation = ss.conv
     # Memory and mode are fixed for a visit. Before the first message, a change applies at once.
     if not conv.log and (conv.memory_on, conv.mode) != (ss.memory_on, ss.mode):
-        ss.conv = conv = run(_make(ss.member_id, ss.memory_on, ss.mode))
+        ss.conv = conv = run(_make(ss.member_id, ss.memory_on, ss.mode, ss.product))
     if (conv.memory_on, conv.mode) != (ss.memory_on, ss.mode):
         st.caption("Memory and mode changes apply from the next visit.")
 
@@ -98,7 +112,7 @@ with st.sidebar:
         st.success(ss.pop("flash"))
 
     st.divider()
-    st.markdown(f"**Visit {ss.visit}** · memory {'on' if conv.memory_on else 'off'} · {conv.mode}")
+    st.markdown(f"**Visit {ss.visit}** · {ss.product or 'no product yet'} · memory {'on' if conv.memory_on else 'off'} · {conv.mode}")
     if conv.tree_state == "active":
         st.metric("Current step", f"{conv.step_index} of {LAST_STEP}")
     elif conv.tree_state == "resolved":
@@ -122,8 +136,21 @@ with st.sidebar:
 
 st.title(f"Support chat · {MEMBERS[conv.member_id]['name']}")
 
+first_name = MEMBERS[conv.member_id]["first_name"]
+choices = products(conv.member_id)
 with st.chat_message("assistant"):
-    st.markdown("How can I help today?")
+    if len(choices) == 1:
+        st.markdown(f"Hi {first_name}, I see you have a {choices[0]}. What's going on with it?")
+    else:
+        st.markdown(f"Hi {first_name}, which product do you need help with?")
+        cols = st.columns(len(choices) + 2)
+        for col, p in zip(cols, choices):
+            col.button(p, key=f"product_{ss.visit}_{p}", disabled=ss.product is not None,
+                       type="primary" if p == ss.product else "secondary",
+                       on_click=on_pick_product, args=(p,))
+if len(choices) > 1 and ss.product:
+    with st.chat_message("assistant"):
+        st.markdown(f"What's going on with your {ss.product}?")
 for entry in conv.log:
     with st.chat_message("user"):
         st.markdown(entry["member"])
@@ -131,7 +158,8 @@ for entry in conv.log:
         st.markdown(entry["agent"])
         st.caption(entry["event"])
 
-if msg := st.chat_input("Describe the problem"):
+if msg := st.chat_input("Describe the problem" if ss.product else "Pick a product above first",
+                        disabled=ss.product is None):
     with st.chat_message("user"):
         st.markdown(msg)
     with st.chat_message("assistant"):

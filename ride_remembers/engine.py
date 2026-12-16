@@ -90,6 +90,7 @@ class Conversation:
     member_id: str
     memory_on: bool = True
     mode: str = "scripted"  # scripted | agentic; fixed for the whole visit
+    product: str | None = None  # product for this visit; None = the member's default "product"
     greeted: bool = False
     clarify_count: int = 0
     clarify_context: str = ""
@@ -122,6 +123,10 @@ class Conversation:
     @property
     def member(self) -> dict:
         return members()[self.member_id]
+
+    @property
+    def visit_product(self) -> str | None:
+        return self.product or self.member.get("product")
 
     # ---- memory writes: append-only versions, in the background, flushed at the end of the visit
 
@@ -167,7 +172,7 @@ class Conversation:
 
     async def _gate_turn(self, message: str) -> Turn:
         text = f"{self.clarify_context} {message}".strip() if self.clarify_context else message
-        gate: GateResult = await run_gate(self.member_id, text)
+        gate: GateResult = await run_gate(self.member_id, text, self.visit_product)
         v = gate.verdict
         if v == "CLARIFY":
             if self.clarify_count >= CLARIFY_LIMIT:
@@ -360,7 +365,7 @@ def create_case(conv: Conversation) -> dict:
     description = {
         "action": "escalate_to_human",
         "customer_id": conv.member_id,
-        "product_type": product_type(conv.member.get("product")),
+        "product_type": product_type(conv.visit_product),
         "guided_article": GUIDED_ARTICLE if tree else None,
         "steps_attempted": [f"Step {i}" for i in range(1, n + 1)],
         "findings": list(conv.attempts),
@@ -376,9 +381,9 @@ def create_case(conv: Conversation) -> dict:
         "Status": "Escalated",
         "Priority": "High",
         "Origin": "Web",
-        "Subject": f"{conv.member.get('product')} escalation: {reason}",
+        "Subject": f"{conv.visit_product} escalation: {reason}",
         "Contact": conv.member_id,
-        "Asset": conv.member.get("product") or "none",
+        "Asset": conv.visit_product or "none",
         "Description": description,
     }
     (CASES_DIR / f"{number}.json").write_text(json.dumps(case, indent=2, ensure_ascii=False))

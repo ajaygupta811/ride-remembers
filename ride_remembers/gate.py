@@ -40,8 +40,8 @@ class GateResult:
     candidates: list[str] = field(default_factory=list)
 
 
-def search_text(member_id: str, message: str) -> str:
-    product = members()[member_id]["product"]
+def search_text(member_id: str, message: str, product: str | None = None) -> str:
+    product = product or members()[member_id]["product"]
     return f"{product}: {message}"
 
 
@@ -72,8 +72,8 @@ def parse_verdict(raw: str) -> GateResult:
     return GateResult("NONE", raw=raw)
 
 
-async def run_gate(member_id: str, message: str) -> GateResult:
-    query = search_text(member_id, message)
+async def run_gate(member_id: str, message: str, product: str | None = None) -> GateResult:
+    query = search_text(member_id, message, product)
     cands = await candidates(member_id, query)
     listing = "\n".join(f"Article: {a.name}\nTitle: {a.title}\nIntent: {a.intent}\n" for a in cands) or "(none)"
     raw = await complete(GATE_PROMPT, f"Candidate articles:\n{listing}\nCustomer message: {query}")

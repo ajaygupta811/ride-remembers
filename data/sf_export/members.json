@@ -4,6 +4,7 @@
     "name": "Alex Rivera",
     "first_name": "Alex",
     "product": "Bike+",
+    "products": ["Bike+", "Tread"],
     "serial": "PRX1-9982",
     "adapter_batch": "B-17",
     "warranty_end": "2027-03-15",
