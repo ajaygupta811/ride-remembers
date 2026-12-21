@@ -1,0 +1,42 @@
+{
+  "note": "Shape of the escalation case that engine.create_case writes to runs/cases/. All 8 description keys are always present, in this order; no LLM writes any of them. Values below are placeholders. This file is documentation: the code builds the keys itself.",
+  "case_fields": {
+    "Status": "Escalated",
+    "Priority": "High",
+    "Origin": "Web",
+    "Subject": "<product name> escalation: <escalation_reason>",
+    "Contact": "<member>",
+    "Asset": "<the visit's product, or none>"
+  },
+  "description_keys_in_order": [
+    "action",
+    "customer_id",
+    "product_type",
+    "guided_article",
+    "steps_attempted",
+    "findings",
+    "escalation_reason",
+    "agent_summary"
+  ],
+  "description_example": {
+    "action": "escalate_to_human",
+    "customer_id": "CUST-XXXX",
+    "product_type": "Bike_Pro",
+    "guided_article": "BikePro-No-Power-Guided",
+    "steps_attempted": ["Step 1", "Step 2", "Step 3"],
+    "findings": [
+      "Step 1: <what the member reported>, failed",
+      "Step 2: <what the member reported>, failed",
+      "Step 3: <what the member reported>, support"
+    ],
+    "escalation_reason": "<one of the exact strings in engine_rules.json leaves>",
+    "agent_summary": "Guided troubleshooting with BikePro-No-Power-Guided reached step 3 without a fix. Reason: <escalation_reason>."
+  },
+  "rules": {
+    "product_type": "Product name with '+' -> '_Plus' and spaces -> '_'; null without a product.",
+    "guided_article": "Guided article name, or null when no guided troubleshooting ran.",
+    "steps_attempted": "'Step 1'..'Step N' for N = last step reached; [] when none ran.",
+    "findings": "The visit's attempts, including those carried over from memory; [] when none.",
+    "agent_summary_no_tree": "No guided troubleshooting ran. Reason: <escalation_reason>."
+  }
+}

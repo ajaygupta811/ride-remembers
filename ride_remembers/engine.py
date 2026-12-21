@@ -20,7 +20,7 @@ from .llm import complete
 
 STEPS = {s["step_no"]: s for s in steps()["steps"]}
 LAST_STEP = max(STEPS)
-OUTCOMES = ("resolved", "failed", "support")  # the only values Record_Step_Result keeps
+OUTCOMES = ("resolved", "failed", "support")  # the only step outcomes the engine records
 CASES_DIR = ROOT / "runs" / "cases"
 FIRST_CASE_NUMBER = 1031  # seeded cases run up to 00001030
 
@@ -311,7 +311,7 @@ class Conversation:
         if outcome == "resolved":
             self.tree_state = "resolved"
             self._save("resolved")
-            return Turn("Great, your Bike+ is powering on again.", f"step {self.step_index} resolved (L10)")
+            return Turn(f"Great, your {self.visit_product or 'machine'} is powering on again.", f"step {self.step_index} resolved (L10)")
         if outcome == "support":
             return await self._escalate("L5", f"step {self.step_index} support")
         self.step_index += 1
@@ -349,14 +349,14 @@ class Conversation:
 
 
 def product_type(product: str | None) -> str | None:
-    """'Bike+' -> 'Peloton_Bike_Plus' (case_schema rule: '+' -> '_Plus', spaces -> '_')."""
+    """'Bike Pro' -> 'Bike_Pro' (case_schema rule: '+' -> '_Plus', spaces -> '_')."""
     if not product:
         return None
-    return "Peloton_" + product.replace("+", "_Plus").replace(" ", "_")
+    return product.replace("+", "_Plus").replace(" ", "_")
 
 
 def create_case(conv: Conversation) -> dict:
-    """Create_Escalation_Case: 8 keys, in order, built by code (case_schema.json)."""
+    """Create the escalation case: 8 description keys, in order, built by code (case_schema.json)."""
     CASES_DIR.mkdir(parents=True, exist_ok=True)
     number = f"{FIRST_CASE_NUMBER + len(list(CASES_DIR.glob('*.json'))):08d}"
     tree = bool(conv.article and conv.article.guided and conv.step_index)

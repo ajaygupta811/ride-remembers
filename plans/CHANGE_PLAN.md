@@ -9,9 +9,10 @@
 
 When this plan is done:
 
-1. The repo has no material copied or paraphrased from the Agentforce POC org, and no real company's brand,
-   product names or policy terms. Everything left is code Ajay wrote (with Claude Code) plus clearly fictional
-   demo content.
+1. The repo has no real company's brand, product names or policy terms, and no POC org names (Flows, Agent
+   Script, record ids). Content that came from the POC export is kept with the names swapped, since Ajay owns it
+   (Phase 0, D1 in `PHASE0_DECISIONS.md`). Everything left is code Ajay wrote (with Claude Code) plus clearly
+   fictional demo content.
 2. The demo works the same way. A returning customer resumes at step 3 with memory on and at step 1 with memory off,
    and the escalation case holds the findings from both visits.
 3. The public GitHub history has none of the removed material. That means a new repo with fresh history; the

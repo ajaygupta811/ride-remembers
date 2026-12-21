@@ -6,8 +6,8 @@ already tried.
 Built in Python on OpenAI models, with [Cognee](https://github.com/topoteretes/cognee) as the memory layer and a
 Streamlit demo UI. Developed with Claude Code during a hackathon (see [How this was built](#how-this-was-built)).
 
-<!-- TODO before sharing: finish the synthetic data replacement in docs/PROVENANCE_REVIEW.md, then update the
-     product names in this README to the fictional brand. -->
+The demo runs on a fictional fitness brand, Ridewell: a member whose Bike Pro won't power on works through a 7-step
+guided fix.
 
 ## The problem
 
@@ -19,8 +19,8 @@ leaves the support case with only half the history.
 
 | Visit | Memory off | Memory on |
 | --- | --- | --- |
-| 1. "My bike won't turn on" | Steps 1 and 2 fail, the customer leaves | Same |
-| 2. "My bike still won't turn on" | Starts again at step 1 | "Welcome back", resumes at step 3 |
+| 1. "My Bike Pro won't turn on" | Steps 1 and 2 fail, the customer leaves | Same |
+| 2. "My Bike Pro still won't turn on" | Starts again at step 1 | "Welcome back", resumes at step 3 |
 | Escalation | A case with this visit's findings only | One case with findings from both visits |
 
 ## How it works
@@ -37,7 +37,7 @@ flowchart LR
     B -->|CLARIFY / NONE / EXCEPTION| G
 ```
 
-Design rules (full list in [`data/sf_export/BUILD_BRIEF.md`](data/sf_export/BUILD_BRIEF.md), L1 to L10):
+Design rules (full list in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md), L1 to L10):
 
 - **Code owns the flow.** The LLM only classifies (intent, step outcome, which tool) and writes wording. Code decides
   the step order, limits, exits, the restart step, and the exact escalation reasons.
@@ -76,7 +76,7 @@ Requirements: Python 3.11 to 3.14 (developed on 3.14 in GitHub Codespaces), and 
 git clone https://github.com/ajaygupta811/ride-remembers.git
 cd ride-remembers
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.lock     # exact versions the demo was tested with (requirements.txt: latest)
 cp .env.example .env        # then set LLM_API_KEY
 python scripts/check_setup.py
 ```
@@ -131,9 +131,10 @@ app.py        Streamlit demo
 cli.py        terminal demo, one run = one visit
 scripts/      acceptance tests against the real LLM
 tests/        offline unit tests
-data/         sample knowledge base, cases, members, steps and rules
-ontology/     draft OWL ontology for the support domain
-docs/         presentation, evaluation plan, provenance review
+data/spec/    guided steps, rules, case schema, members, KB articles, members' past cases
+data/kb/, data/cases/   power adapter article, de-identified shared past cases
+ontology/     OWL ontology for the support domain
+docs/         design decisions, evaluation plan, build log (docs/build-process/), presentation
 ```
 
 ## Limitations
@@ -149,11 +150,20 @@ docs/         presentation, evaluation plan, provenance review
 
 ## How this was built
 
-<!-- TODO (Ajay): confirm this paragraph matches who did what. -->
 I designed the architecture and the locked decisions, wrote the build brief and the acceptance tests, and directed
-the implementation in Claude Code. Sessions were recorded with Entire. `STATE.md` is the running build log.
+the implementation in Claude Code. Sessions were recorded with Entire.
+[`docs/build-process/STATE.md`](docs/build-process/STATE.md) is the running build log.
+
+The same design (an intent gate validated in code, one step at a time, exact escalation reasons, one case per
+conversation) can also be built on a CRM agent platform such as Salesforce Agentforce, with the memory layer
+added alongside it.
 
 ## Data notice
 
-All people and cases are synthetic. The support content is sample material condensed for a demo. It isn't official
-documentation from any manufacturer and must not be used to service real equipment.
+Ridewell, its products (Bike Pro, Bike Classic, Tread One) and its Care Plan are fictional, as are all people and
+cases. The support content is written for a demo. It isn't documentation from any manufacturer and must not be used
+to service real equipment.
+
+## License
+
+[MIT](LICENSE)

@@ -1,6 +1,6 @@
 # Evaluation plan: memory on vs memory off
 
-Status: plan only. Nothing here has been run yet. The current evidence is acceptance test 3 in `STATE.md`, one scenario
+Status: plan only. Nothing here has been run yet. The current evidence is acceptance test 3 in `docs/build-process/STATE.md`, one scenario
 showing that memory moves the return visit's start from step 1 to step 3. This plan turns that single check into a
 small, repeatable comparison.
 
@@ -32,9 +32,9 @@ allows one process at a time), and the customer's memory is reset before each sc
 | R7 | Path 1 (fail 1 and 2, return, fail 3 and 4, bent pins at step 5) | Resumes at 3, one case with findings for steps 1 to 5 | Step 1, case holds only this visit's findings |
 | E1 | Escalated last visit, returns | Gives the existing case number, runs no steps, opens no new case | Runs the steps again, opens a second case |
 | S1 | Resolved last visit, returns with the same symptom | Step 1 (resolved means start over) | Step 1 |
-| A1 | Last visit was about another article (Protection Plan question) | No carryover, step 1 | Step 1 |
+| A1 | Last visit was about another article (Care Plan question) | No carryover, step 1 | Step 1 |
 | I1 | Customer B returns after customer A failed steps 1 to 4 | B starts at step 1. A's findings never appear | Step 1 |
-| P1 | Multi-product customer picks Tread on the return visit | Gate `NONE`, L2 case, no Bike+ history | Same |
+| P1 | Multi-product customer picks Tread One on the return visit | Gate `NONE`, L2 case, no Bike Pro history | Same |
 | C1 | History record is corrupt or missing (injected) | Falls back to step 1, no crash | Step 1 |
 | Q1 | Return visit with a side question before the step result | Answers it, stays on step k + 1 | Answers it, stays on step 1 |
 | H1 | Return visit, asks for a person straight away | One case, reason `Customer requested a person`, findings from the earlier visit | One case, no earlier findings |

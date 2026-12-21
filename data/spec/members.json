@@ -3,9 +3,9 @@
     "member_id": "CUST-1042",
     "name": "Alex Rivera",
     "first_name": "Alex",
-    "product": "Bike+",
-    "products": ["Bike+", "Tread"],
-    "serial": "PRX1-9982",
+    "product": "Bike Pro",
+    "products": ["Bike Pro", "Tread One"],
+    "serial": "RW-9982",
     "adapter_batch": "B-17",
     "warranty_end": "2027-03-15",
     "note": "Synthetic demo member. Has one open case (replacement pedal follow-up). Main demo path."
@@ -14,8 +14,8 @@
     "member_id": "CUST-1043",
     "name": "Jordan Lee",
     "first_name": "Jordan",
-    "product": "Bike+",
-    "serial": "PRX1-7731",
+    "product": "Bike Pro",
+    "serial": "RW-7731",
     "adapter_batch": "B-17",
     "warranty_end": "2025-01-10",
     "note": "Synthetic demo member. Out of warranty, no open case. Same adapter batch as Alex."

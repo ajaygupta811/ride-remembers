@@ -30,6 +30,15 @@ curl -fsSL https://claude.ai/install.sh | bash
 claude
 ```
 
-Then paste the kickoff prompt from `SEED_README.md`.
+Then start from the kickoff in [`SEED_README.md`](SEED_README.md).
+
+## Entire checkpoints stay local
+
+Entire records each Claude Code session as a checkpoint under `refs/entire/*`. These are full session transcripts,
+so they are kept local and are **not** pushed to the public repo:
+
+- Don't run `git push --all`, `git push --mirror`, or push `refs/entire/*` to the public remote.
+- Push only the branch you mean to publish, e.g. `git push origin main`.
+- To back checkpoints up, point them at a private remote instead.
 
 Streamlit in a codespace: run `streamlit run <app>.py --server.port 8501` and open the forwarded port from the Ports tab.
