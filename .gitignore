@@ -6,3 +6,4 @@ __pycache__/
 .cognee_data/
 runs/
 .claude/settings.local.json
+!.env.example
