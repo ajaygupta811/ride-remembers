@@ -76,7 +76,7 @@ Requirements: Python 3.11 to 3.14 (developed on 3.14 in GitHub Codespaces), and 
 git clone https://github.com/ajaygupta811/ride-remembers.git
 cd ride-remembers
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.lock     # exact versions the demo was tested with (requirements.txt: latest)
+pip install -r requirements.lock     # pinned versions, see the file header (requirements.txt: latest)
 cp .env.example .env        # then set LLM_API_KEY
 python scripts/check_setup.py
 ```
@@ -102,7 +102,8 @@ python scripts/test_path1.py --mode agentic --runs 3     # returning customer, m
 python scripts/test_agentic_tools.py                     # side question and request-a-person (real LLM)
 ```
 
-Results recorded on 2026-12-15 (small samples, real LLM):
+Results recorded on 2026-12-15 (small samples, real LLM). They were recorded with the demo's earlier content,
+before the Ridewell rename, and the live tests haven't been re-run since:
 
 | Test | Result |
 | --- | --- |

@@ -5,7 +5,7 @@ The running build log from the hackathon, kept as an honest record of what passe
 
 > Renamed 2026-12-21: the demo content now uses the fictional Ridewell brand (Bike Pro, Bike Classic, Tread One,
 > Care Plan), and the static inputs moved to `data/spec/`. Entries below use the new names; the results were
-> recorded with the earlier content and are re-checked after the rename.
+> recorded with the earlier content. The live tests have not been re-run since the rename.
 
 ## Phase
 
