@@ -22,16 +22,16 @@ MEMBER = "CUST-1042"
 VISITS = {
     # Visit 1: steps 1 and 2 fail, Alex leaves.
     "visit1": (True, [
-        "My Bike+ won't turn on",
+        "My Bike Pro won't turn on",
         "The white light on the adapter is solid, I tried another outlet anyway and the bike still won't turn on.",
-        "I pressed the USB-C cable into the middle port on the back of the screen. Still nothing.",
+        "I pressed the USB-C cable into the power port on the back of the screen. Still nothing.",
     ]),
     # Test 3, memory off: same return message, must start at step 1. Writes nothing.
-    "return_memory_off": (False, ["My Bike+ still won't turn on"]),
+    "return_memory_off": (False, ["My Bike Pro still won't turn on"]),
     # Visit 2 (memory on): resumes at step 3; 3 and 4 fail, step 5 finds bent pins -> case.
     "visit2": (True, [
-        "My Bike+ still won't turn on",
-        "The brake shroud cable was in the top port, I pushed it in firmly. Still no power.",
+        "My Bike Pro still won't turn on",
+        "The cable above the flywheel cover was in the top port, I pushed it in firmly. Still no power.",
         "The inner frame USB-C connection was attached, I reconnected it anyway. Still dead.",
         "I unplugged the base connector and a couple of the pins look bent.",
     ]),

@@ -1,14 +1,14 @@
 <?xml version="1.0"?>
-<rdf:RDF xmlns="http://example.org/peloton-support#"
- xml:base="http://example.org/peloton-support"
+<rdf:RDF xmlns="http://example.org/bike-support#"
+ xml:base="http://example.org/bike-support"
  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
  xmlns:owl="http://www.w3.org/2002/07/owl#"
  xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
-  <owl:Ontology rdf:about="http://example.org/peloton-support"><rdfs:comment>Draft ontology for a Bike/Bike+ no-power support agent with memory. Hackathon sample.</rdfs:comment></owl:Ontology>
+  <owl:Ontology rdf:about="http://example.org/bike-support"><rdfs:comment>Ontology for a support agent with memory that helps members whose Bike Classic or Bike Pro has no power. Fictional demo domain: Ridewell and its products are not real.</rdfs:comment></owl:Ontology>
   <owl:Class rdf:about="#Member"></owl:Class>
   <owl:Class rdf:about="#Asset"></owl:Class>
-  <owl:Class rdf:about="#Bike"><rdfs:subClassOf rdf:resource="#Asset"/></owl:Class>
-  <owl:Class rdf:about="#BikePlus"><rdfs:subClassOf rdf:resource="#Asset"/></owl:Class>
+  <owl:Class rdf:about="#BikeClassic"><rdfs:subClassOf rdf:resource="#Asset"/></owl:Class>
+  <owl:Class rdf:about="#BikePro"><rdfs:subClassOf rdf:resource="#Asset"/></owl:Class>
   <owl:Class rdf:about="#PowerAdapter"><rdfs:subClassOf rdf:resource="#Asset"/></owl:Class>
   <owl:Class rdf:about="#AdapterBatch"></owl:Class>
   <owl:Class rdf:about="#Symptom"></owl:Class>
@@ -42,12 +42,12 @@
   <owl:NamedIndividual rdf:about="#ScreenFlicker"><rdf:type rdf:resource="#Symptom"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#Step1_AdapterLightOutlet"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#Step2_TouchscreenUSBC"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Step3_BrakeShroudUSBC"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#Step3_FlywheelCoverUSBC"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#Step4_InnerFrameUSBC"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#Step5_BaseConnector"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#Step6_PowerCycleBrakeCalibration"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#Step7_DirectTouchscreenTest"><rdf:type rdf:resource="#TroubleshootingStep"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#KB_101_BikePlusNoPower"><rdf:type rdf:resource="#KnowledgeArticle"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#KB_101_BikeProNoPower"><rdf:type rdf:resource="#KnowledgeArticle"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#B_17"><rdf:type rdf:resource="#AdapterBatch"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#B_09"><rdf:type rdf:resource="#AdapterBatch"/></owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#B_12"><rdf:type rdf:resource="#AdapterBatch"/></owl:NamedIndividual>

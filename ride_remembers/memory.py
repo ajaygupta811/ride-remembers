@@ -6,7 +6,7 @@ import json
 import re
 from datetime import datetime, timezone
 
-from .config import CASES_DATASET, DATA, KB_DATASET, SF, member_dataset, setup_cognee
+from .config import CASES_DATASET, DATA, KB_DATASET, SPEC, member_dataset, setup_cognee
 from .kb import articles
 
 cognee = setup_cognee()
@@ -15,7 +15,7 @@ from cognee import SearchType  # noqa: E402
 
 # Shared, de-identified past cases. Member-identified seeded cases go to that member's dataset.
 SHARED_CASE_FILES = sorted((DATA / "cases").glob("case_*.md"))
-MEMBER_CASE_FILES = sorted((SF / "cases").glob("sf_case_*.md"))  # includes the one 00001028
+MEMBER_CASE_FILES = sorted((SPEC / "cases").glob("member_case_*.md"))
 
 
 class ScopeError(RuntimeError):
@@ -27,7 +27,7 @@ def allowed_scope(member_id: str) -> list[str]:
 
 
 async def scoped_recall(member_id: str, query: str, datasets: list[str], top_k: int, query_type=SearchType.CHUNKS):
-    """Every recall is scoped to [member_<id>, peloton_kb, past_cases] (L8)."""
+    """Every recall is scoped to [member_<id>, support_kb, past_cases] (L8)."""
     scope = allowed_scope(member_id)
     if not datasets or any(d not in scope for d in datasets):
         raise ScopeError(f"recall outside scope {scope}: {datasets}")
@@ -78,7 +78,7 @@ async def _dataset_names() -> set[str]:
 
 
 async def load(reset: bool = False):
-    """Load peloton_kb, past_cases and the members' seeded cases. Build docs are never loaded."""
+    """Load support_kb, past_cases and the members' seeded cases. Build docs are never loaded."""
     if reset:
         await cognee.prune.prune_data()
         await cognee.prune.prune_system(metadata=True)

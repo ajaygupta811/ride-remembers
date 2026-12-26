@@ -32,7 +32,7 @@ def seeded() -> Conversation:
     c.tree_state = "active"
     c.step_index = c.start_step = 3
     c.attempts = list(SEED_ATTEMPTS)
-    assert STEPS[c.step_index]["name"] == "Brake Shroud USB-C Cable"
+    assert STEPS[c.step_index]["name"] == "Flywheel Cover USB-C Cable"
     return c
 
 
@@ -42,7 +42,7 @@ def n_cases() -> int:
 
 async def side_question() -> tuple[bool, str]:
     c = seeded()
-    t = await c.handle("Is the brake shroud cable sold separately?")
+    t = await c.handle("Is the flywheel cover cable sold separately?")
     ok = (t.event.startswith("tool answer_side_question") and c.step_index == 3 and c.attempts == SEED_ATTEMPTS
           and c.case is None and c.tree_state == "active" and bool(t.reply.strip()))
     return ok, f"[{t.event}] {t.reply!r}"

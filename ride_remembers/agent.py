@@ -1,4 +1,4 @@
-"""Agentic step loop (Agent Script style): code runs Before and After, the LLM picks ONE tool per turn.
+"""Agentic step loop: before/after checks around one LLM tool choice. Code runs Before and After, the LLM picks ONE tool per turn.
 
 This module applies no state. reason_turn() returns a validated Action; the engine applies it.
 Rules enforced here (After): one call, allowed tool, schema, finding shape, support only where the step has a
@@ -12,10 +12,11 @@ import re
 import sys
 from dataclasses import dataclass, field
 
-from .config import CLARIFY_LIMIT
+from .config import CLARIFY_LIMIT, steps
 from .llm import CALLS, tool_call
 
 OUTCOMES = ("fixed", "failed", "support")
+PRODUCT = steps()["product"]  # the brand lives only in the data
 
 
 def _fn(name: str, description: str, properties: dict) -> dict:
@@ -28,7 +29,7 @@ def _fn(name: str, description: str, properties: dict) -> dict:
 TOOLS = {
     "record_result": _fn(
         "record_result",
-        "Record the member's result for the CURRENT step only. fixed = the Bike+ now powers on (a passed check is "
+        f"Record the member's result for the CURRENT step only. fixed = the {PRODUCT} now powers on (a passed check is "
         "not fixed). failed = they did this step and it still has no power. support = what they found meets this "
         "step's support exit condition.",
         {"outcome": {"type": "string", "enum": list(OUTCOMES)},
@@ -54,11 +55,11 @@ TOOLS = {
     ),
 }
 
-SYSTEM = """You run one turn of guided troubleshooting for a Bike+ that will not power on. You see only the current step.
+SYSTEM = f"""You run one turn of guided troubleshooting for a {PRODUCT} that will not power on. You see only the current step.
 Call exactly ONE tool:
 - record_result: the member reported the result of the current step. Record exactly one outcome for the current step,
   never for other steps they mention. A passed check (a solid light, a cable that was already seated) is not fixed;
-  fixed only when the Bike+ now powers on. Use support only when what they found meets the step's support exit condition.
+  fixed only when the {PRODUCT} now powers on. Use support only when what they found meets the step's support exit condition.
 - ask_member: the result is unknown or the member has not done the step yet. One short question.
   If a step has a fallback to try when a check fails, ask for the check first, then the fallback.
 - answer_side_question: the member asks a question. The step result is collected on a later turn.

@@ -1,0 +1,40 @@
+{
+  "note": "Deterministic rules the engine enforces in code; no LLM decides any of these. The code reads limits.clarify_limit and leaves[].id / escalation_reason. The rest documents the behavior.",
+  "limits": {
+    "tree_turn_limit": 15,
+    "tree_turn_rule": "Superseded in code by TURN_LIMIT = 21 (3 turns per step x 7 steps).",
+    "clarify_limit": 2,
+    "clarify_rule": "Each CLARIFY verdict increments clarify_count; a CLARIFY when clarify_count >= 2 escalates instead of asking again.",
+    "cases_per_conversation": 1
+  },
+  "step_loop": [
+    "On entry: step_index = 1 (or the restart step from memory), tree_state = 'active'.",
+    "Each turn: tree_turns += 1; over the turn limit -> leaf L4.",
+    "If the step result is 'support' -> leaf L5.",
+    "If the step result is 'failed' -> step_index += 1 and show that step.",
+    "If the last step failed -> leaf L6.",
+    "Show only the current step; record exactly one outcome for the current step (never for later steps the customer says they already tried).",
+    "A passed check (e.g. a solid light) is not 'resolved'. 'resolved' only when the Bike Pro now powers on."
+  ],
+  "leaves": [
+    { "id": "L1", "condition": "gate CLARIFY and clarify_count >= 2", "outcome": "escalate (case)", "escalation_reason": "Issue not identified after 2 clarifying questions" },
+    { "id": "L2", "condition": "gate NONE or INVALID (no article covers it)", "outcome": "escalate (case); state no facts", "escalation_reason": "No answer found in published Knowledge" },
+    { "id": "L3", "condition": "gate EXCEPTION", "outcome": "state the policy in at most two sentences, say no exception can be made, escalate (case)", "escalation_reason": "Customer requested a policy exception" },
+    { "id": "L4", "condition": "turn limit reached", "outcome": "escalate (case) with steps tried", "escalation_reason": "Troubleshooting turn limit reached" },
+    { "id": "L5", "condition": "step result is support", "outcome": "escalate (case) with steps tried", "escalation_reason": "Guided troubleshooting step requires support" },
+    { "id": "L6", "condition": "all steps failed", "outcome": "escalate (case) with steps tried", "escalation_reason": "Still no power after all guided steps" },
+    { "id": "L7", "condition": "customer wants to order, buy or replace a part, cable or accessory", "outcome": "say orders can't be placed in chat; escalate (the case is the request)", "escalation_reason": "Replacement part needed" },
+    { "id": "L8", "condition": "customer asks for a person", "outcome": "escalate (case)", "escalation_reason": "Customer requested a person" },
+    { "id": "L9", "condition": "guided article unreadable", "outcome": "fixed error reply, no case", "escalation_reason": null },
+    { "id": "L10", "condition": "step result is resolved", "outcome": "confirm in one sentence; no case", "escalation_reason": null },
+    { "id": "L11", "condition": "gate MATCH on an answer-only article", "outcome": "answer from the article, at most three sentences; no case", "escalation_reason": null },
+    { "id": "L12", "condition": "case creation fails", "outcome": "apologize, ask to try again; never give a case number", "escalation_reason": null }
+  ],
+  "global_rules": [
+    "Use facts only from the customer's records, the article or step text, or the customer's own words.",
+    "At most one question per reply.",
+    "No links, web addresses, phone numbers or prices.",
+    "Never promise a callback, a time or an outcome.",
+    "The agent cannot place orders; a support case is how a part is replaced."
+  ]
+}

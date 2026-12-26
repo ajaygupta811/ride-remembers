@@ -1,7 +1,7 @@
 """Paths, static inputs and Cognee setup.
 
-Static build inputs (steps, rules, case schema, members) are read from data/sf_export as files:
-they are build docs, not memory, and are never loaded into Cognee (SEED_README).
+Static inputs (steps, rules, case schema, members) are read from data/spec as files:
+they are configuration, not memory, and are never loaded into Cognee.
 The LLM provider and key come from the .env Cognee reads itself; this module never touches it.
 """
 
@@ -15,10 +15,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-SF = DATA / "sf_export"
+SPEC = DATA / "spec"
 COGNEE_DIR = ROOT / ".cognee_data"
 
-KB_DATASET = "peloton_kb"
+KB_DATASET = "support_kb"
 CASES_DATASET = "past_cases"
 
 
@@ -28,22 +28,22 @@ def member_dataset(member_id: str) -> str:
 
 @lru_cache
 def steps() -> dict:
-    return json.loads((SF / "steps.json").read_text())
+    return json.loads((SPEC / "steps.json").read_text())
 
 
 @lru_cache
 def engine_rules() -> dict:
-    return json.loads((SF / "engine_rules.json").read_text())
+    return json.loads((SPEC / "engine_rules.json").read_text())
 
 
 @lru_cache
 def case_schema() -> dict:
-    return json.loads((SF / "case_schema.json").read_text())
+    return json.loads((SPEC / "case_schema.json").read_text())
 
 
 @lru_cache
 def members() -> dict[str, dict]:
-    return {m["member_id"]: m for m in json.loads((SF / "members.json").read_text())}
+    return {m["member_id"]: m for m in json.loads((SPEC / "members.json").read_text())}
 
 
 @lru_cache

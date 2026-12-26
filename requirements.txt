@@ -1,0 +1,10 @@
+# Runtime dependencies, unpinned. For pinned versions (the live demo's main packages as of 2026-12-15),
+# install requirements.lock instead.
+cognee
+openai
+streamlit
+rdflib
+python-dotenv
+
+# Offline tests
+pytest

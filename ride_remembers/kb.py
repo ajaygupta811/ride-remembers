@@ -1,7 +1,6 @@
 """The published KB: one distinct article per intent (L4).
 
-Article names are fixed here; the gate's verdict is checked against this registry (L2), the same
-way Get_Issue_Path re-checks the article record in the org.
+Article names are fixed here; the gate's verdict is re-checked against this registry in code (L2).
 """
 
 from __future__ import annotations
@@ -11,23 +10,23 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from .config import DATA, SF, steps
+from .config import DATA, SPEC, steps
 
 GUIDED_ARTICLE = steps()["guided_article"]
 
 # KB id in the file header -> canonical article name.
 ARTICLE_NAMES = {
-    "SF-KB-1": GUIDED_ARTICLE,
-    "SF-KB-2": "Peloton-Bike-Original-No-Power",
-    "SF-KB-3": "Peloton-Protection-Plan-Coverage",
-    "KB-103": "Peloton-BikePlus-Power-Adapter-Replacement",
+    "KB-101": GUIDED_ARTICLE,
+    "KB-102": "BikeClassic-No-Power",
+    "KB-103": "Care-Plan-Coverage",
+    "KB-104": "BikePro-Power-Adapter-Replacement",
 }
 
-# Loaded into peloton_kb. Not the kit's 5-step kb_bikeplus_no_power.md (EXPORT_NOTES 1).
+# Loaded into the support_kb dataset.
 KB_FILES = [
-    SF / "kb" / "kb_bikeplus_no_power_guided.md",
-    SF / "kb" / "kb_bike_original_no_power.md",
-    SF / "kb" / "kb_protection_plan.md",
+    SPEC / "kb" / "kb_bikepro_no_power_guided.md",
+    SPEC / "kb" / "kb_bikeclassic_no_power.md",
+    SPEC / "kb" / "kb_care_plan.md",
     DATA / "kb" / "kb_power_adapter_and_warranty.md",
 ]
 

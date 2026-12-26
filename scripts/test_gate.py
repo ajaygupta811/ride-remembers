@@ -1,4 +1,4 @@
-"""Acceptance test 1 (the gate): "My Bike+ won't turn on" gives MATCH on the Bike+ guided article, 3 of 3."""
+"""Acceptance test 1 (the gate): "My Bike Pro won't turn on" gives MATCH on the Bike Pro guided article, 3 of 3."""
 
 import asyncio
 import sys
@@ -10,7 +10,7 @@ from ride_remembers.gate import run_gate  # noqa: E402
 from ride_remembers.kb import GUIDED_ARTICLE  # noqa: E402
 from ride_remembers.memory import load  # noqa: E402
 
-MEMBER, MESSAGE, RUNS = "CUST-1042", "My Bike+ won't turn on", 3
+MEMBER, MESSAGE, RUNS = "CUST-1042", "My Bike Pro won't turn on", 3
 
 
 async def main() -> int:

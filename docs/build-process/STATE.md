@@ -1,6 +1,11 @@
 # STATE
 
-Resume from `data/sf_export/BUILD_BRIEF.md` plus this file. Locked decisions L1 to L10 are not re-debated.
+The running build log from the hackathon, kept as an honest record of what passed and when. Resume from
+[`docs/DESIGN_DECISIONS.md`](../DESIGN_DECISIONS.md) plus this file. Locked decisions L1 to L10 are not re-debated.
+
+> Renamed 2026-12-21: the demo content now uses the fictional Ridewell brand (Bike Pro, Bike Classic, Tread One,
+> Care Plan), and the static inputs moved to `data/spec/`. Entries below use the new names; the results were
+> recorded with the earlier content. The live tests have not been re-run since the rename.
 
 ## Phase
 
@@ -18,7 +23,7 @@ Mode is fixed per visit. No Cognee calls in the agentic step loop.
 
 | # | Test | Command | Status |
 | --- | --- | --- | --- |
-| 1 | Gate: "My Bike+ won't turn on" → `MATCH` guided article, 3/3 | `python scripts/test_gate.py` | **PASS 3/3.** Candidates: guided Bike+, Original Bike, Bike+ adapter; verdict `MATCH\|Peloton-BikePlus-No-Power-Troubleshooting` each run |
+| 1 | Gate: "My Bike Pro won't turn on" → `MATCH` guided article, 3/3 | `python scripts/test_gate.py` | **PASS 3/3.** Candidates: guided Bike Pro, Bike Classic, Bike Pro adapter; verdict `MATCH\|BikePro-No-Power-Guided` each run |
 | 2 | Path 1: fresh process, return visit starts at step 3, case has 8 keys + findings from both visits | `python scripts/test_path1.py` | **PASS.** Return visit starts at step 3; case 00001031, 8 keys, findings Steps 1 to 5 (2 from visit 1, 3 from visit 2), reason `Guided troubleshooting step requires support`. LLM calls: visit 1 = 3, visit 2 = 4 |
 | 3 | Memory off → step 1; memory on → step 3 | same script | **PASS** |
 | 2a | Path 1, agentic mode | `python scripts/test_path1.py --mode agentic --runs 3` | **PASS 3/3.** Same outcomes as scripted. LLM calls: visit 1 = 3, visit 2 = 4 (0 retries, 0 fallbacks), same as scripted |
@@ -29,12 +34,12 @@ Mode is fixed per visit. No Cognee calls in the agentic step loop.
 
 - `ride_remembers/config.py`: paths, static inputs (steps, rules, schema, members), `TURN_LIMIT = 21` (L7 overrides
   engine_rules' 15), Cognee storage under `.cognee_data/` (git-ignored).
-- `ride_remembers/kb.py`: the 4 articles in `peloton_kb` with canonical names. The gate verdict is checked against them.
-  - `SF-KB-1` → `Peloton-BikePlus-No-Power-Troubleshooting` (guided), `SF-KB-2` → `Peloton-Bike-Original-No-Power`,
-    `SF-KB-3` → `Peloton-Protection-Plan-Coverage`, `KB-103` → `Peloton-BikePlus-Power-Adapter-Replacement`.
-  - Kit 5-step article not loaded. Build docs (brief, notes, flows, JSON) never loaded.
+- `ride_remembers/kb.py`: the 4 articles in `support_kb` with canonical names. The gate verdict is checked against them.
+  - `KB-101` → `BikePro-No-Power-Guided` (guided), `KB-102` → `BikeClassic-No-Power`,
+    `KB-103` → `Care-Plan-Coverage`, `KB-104` → `BikePro-Power-Adapter-Replacement`.
+  - Only one guided step list is loaded. The JSON inputs are never loaded.
 - `ride_remembers/memory.py`: `load()`, `scoped_recall()` (refuses any dataset outside
-  `[member_<id>, peloton_kb, past_cases]`), and history records as append-only versions
+  `[member_<id>, support_kb, past_cases]`), and history records as append-only versions
   (`HISTORY_RECORD vN … RECORD_JSON {...}`) in `member_<id>`, read back with lexical chunk recall; the latest version wins.
 - `ride_remembers/gate.py`: L2 gate: product + message, up to 3 distinct candidate articles (chunks mapped back to
   articles, since Cognee splits the guided article), one LLM call, one verdict line, validated in code.
@@ -49,16 +54,16 @@ Mode is fixed per visit. No Cognee calls in the agentic step loop.
   (`st.cache_resource`); no child processes. `.streamlit/config.toml` turns the file watcher off. Checked headlessly
   with Streamlit AppTest (2026-12-15): visit 1 fails steps 1-2; memory off → step 1; memory on → welcome back at
   step 3, bent pins at step 5, case with findings Steps 1-5; reset → step 1.
-- Product selection (2026-12-16): Alex has `"products": ["Bike+", "Tread"]` (`"product"` stays the default).
-  `Conversation(product=...)` is passed to the gate's search text and the case (`Peloton_Tread`); None = member
+- Product selection (2026-12-16): Alex has `"products": ["Bike Pro", "Tread One"]` (`"product"` stays the default).
+  `Conversation(product=...)` is passed to the gate's search text and the case (`Tread_One`); None = member
   default, so cli.py and tests are unchanged. The app greets first (no LLM call), shows product buttons for
-  multi-product members and blocks chat until one is picked. Tread + no-power → gate NONE → L2 case (rule L2 kept),
+  multi-product members and blocks chat until one is picked. Tread One + no-power → gate NONE → L2 case (rule L2 kept),
   no steps. Gate 3/3, Path 1 agentic 1/1 and AppTest 13/13 pass.
 - `scripts/test_gate.py`, `scripts/test_path1.py` (each visit in a fresh subprocess; resets Alex's memory first).
 
 ## Done besides the tests
 
-- `ontology/peloton_support.owl`: the 5 kit step individuals renamed to the 7 in `steps.json`
+- `ontology/bike_support.owl`: 7 step individuals, one per step in `steps.json`
   (`Step1_AdapterLightOutlet` … `Step7_DirectTouchscreenTest`); parses with rdflib (98 triples).
 
 ## Gotchas
@@ -77,8 +82,8 @@ Mode is fixed per visit. No Cognee calls in the agentic step loop.
 - **Memory writes use `extractor="gliner_demo"`** (Cognee's LLM-free graph extraction). Retrieval only needs chunks;
   this keeps writes about 18 s warm and spends no tokens. The first write in a process is about 50 s (model load).
   Writes run in the background under a lock and are flushed when the visit ends (`Conversation.end()`).
-- **Seeded `sf_case_*` files go to the member's own dataset** (they name CUST-1042/1043). `past_cases` holds only
-  the de-identified kit cases (00001021, 00001024, 00001030). This keeps L8 isolation. Only one copy of 00001028.
+- **Seeded `member_case_*` files go to the member's own dataset** (they name CUST-1042/1043). `past_cases` holds only
+  the de-identified cases (00001021, 00001024, 00001030). This keeps L8 isolation.
 - Step 7 ("Always: contact support"): a `failed` outcome is turned into `support` in code.
 - `classify_step` also returns `unclear` (re-ask, counts a turn), `person` (L8) and `part` (L7).
 - Wording of steps and handoffs is templated in code; the LLM words only answer-only `MATCH` and `EXCEPTION` replies.
@@ -86,7 +91,6 @@ Mode is fixed per visit. No Cognee calls in the agentic step loop.
 
 ## Next steps
 
-1. Demo script line fix (step 3 = brake shroud USB-C cable).
-2. Stretch (Path 1 passes; start only if before 2:30 PT): technician close + de-identified learning → `past_cases`, `improve`,
+1. Stretch (Path 1 passes; start only if before 2:30 PT): technician close + de-identified learning → `past_cases`, `improve`,
    B-17 rule in code (L9), test 4.
-3. L10 experiment (5 scripted return visits) → `docs/DECISIONS.md`.
+2. L10 experiment (5 scripted return visits) → `docs/DESIGN_DECISIONS.md`.
